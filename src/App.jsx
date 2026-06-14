@@ -1,114 +1,202 @@
-import "./App.css";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import CustomEase from "gsap/src/CustomEase";
+import SplitText from "gsap/src/SplitText";
+import ScrollTrigger from "gsap/src/ScrollTrigger";
+import Lenis from "lenis";
+gsap.registerPlugin(SplitText, CustomEase, ScrollTrigger);
 
-function App() {
+CustomEase.create("hop", "0.9,0,0.1,1");
+CustomEase.create("glide", "0.8,0,0.2,1");
+const App = () => {
   useGSAP(() => {
-    document.body.style.overflow = "hidden";
-    const tl = gsap
-      .timeline({
-        onComplete: () => {
-          document.body.style.overflow = "auto";
-        },
-      })
-      .to(".line", {
-        scaleY: 1,
-        duration: 1,
-        transformOrigin: "top",
-        delay: 1,
-      })
-      .to(".line", {
-        scaleY: 0,
-        transformOrigin: "bottom",
-      })
-      .to(".ready", {
-        opacity: 1,
-        duration: 1,
-        ease: "power2.out",
-      })
-      .to(".sure", {
-        opacity: 1,
-        duration: 1,
-        ease: "power2.out",
-      })
-      .to(".blocks", {
-        yPercent: -100,
-        duration: 1,
-        stagger: 0.03,
-        ease: "power2.out",
-      })
-      .to(".image", { scale: 1, duration: 1, ease: "power2.out" })
-      .from(".heading", {
-        yPercent: 100,
-        duration: 1,
-        ease: "power2.out",
-      })
-      .from(".paragraph", {
-        opacity: 0,
-        y: 70,
-        duration: 1,
-        ease: "power2.out",
-      })
-      .from("button", {
-        opacity: 0,
-        y: 70,
-        duration: 1,
-        stagger: 0.1,
-        ease: "back.out",
-      });
+    const counter = { value: 0 };
+    const num = document.querySelector(".number");
+    const lenis = new Lenis();
 
-    console.log(tl.getChildren());
+    lenis.on("scroll", ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000); // GSAP time is in seconds, Lenis expects ms
+    });
+
+    gsap.ticker.lagSmoothing(0);
+
+    gsap.set(".img-wrapper", {
+      clipPath: "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+    });
+    gsap.set(".img-wrapper img", {
+      scale: 3,
+    });
+
+    const links = new SplitText(".navlink", {
+      type: "lines",
+      mask: "lines",
+      smartWrap: true,
+    });
+    const logo = new SplitText(".navlogo", {
+      type: "lines",
+      mask: "lines",
+      smartWrap: true,
+    });
+
+    const main = new SplitText(".main-text h2", {
+      type: "chars",
+      mask: "chars",
+      smartWrap: true,
+    });
+
+    const ltext = new SplitText(".loader-text", {
+      type: "chars",
+      mask: "chars",
+      smartWrap: true,
+    });
+
+    const tl = gsap.timeline();
+    tl.to(counter, {
+      value: 100,
+      onUpdate: () => {
+        num.textContent = Math.floor(counter.value);
+      },
+      duration: 4,
+      ease: "expo.out(2)",
+    }).to(
+      "h1",
+      {
+        scale: 12,
+        transformOrigin: "left bottom",
+        duration: 4,
+        ease: "power4.out",
+        onComplete: () => {
+          const st = new SplitText(".number", {
+            type: "chars",
+            mask: "chars",
+            smartWrap: true,
+          });
+          gsap.to(st.chars, {
+            xPercent: -100,
+            stagger: 0.01,
+            duration: 1,
+            delay: 0.5,
+            ease: "glide",
+          });
+        },
+      },
+      "<",
+    );
+    tl.to(".img-wrapper", {
+      clipPath: "polygon(35% 35%, 65% 35%, 65% 65%, 35% 65%)",
+      delay: 1,
+      duration: 1.5,
+      ease: "glide",
+    })
+      .to(
+        ".img-wrapper img",
+        {
+          scale: 1.5,
+          duration: 1.5,
+          ease: "glide",
+        },
+        "<",
+      )
+      .to(".img-wrapper", {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        duration: 1.5,
+        ease: "glide",
+      })
+      .to(
+        ".img-wrapper img",
+        {
+          scale: 1,
+          duration: 1.5,
+          ease: "glide",
+        },
+        "<",
+      )
+      .to(
+        ".progress",
+        {
+          scaleX: 1,
+          ease: "expo.inOut",
+          duration: 1,
+        },
+        "<",
+      )
+      .from(
+        links.lines,
+        {
+          yPercent: 100,
+          stagger: 0.05,
+        },
+        "<0.6",
+      )
+      .from(
+        main.chars,
+        {
+          xPercent: 100,
+          duration: 1,
+          stagger: 0.02,
+          ease: "glide",
+        },
+        "<",
+      )
+      .from(
+        ltext.chars,
+        {
+          yPercent: 100,
+          stagger: 0.02,
+          ease: "hop",
+        },
+        "<",
+      )
+      .from(
+        logo.lines,
+        {
+          yPercent: 100,
+          stagger: 0.02,
+        },
+        "<",
+      );
   });
   return (
-    <>
-      <div className="overflow-hidden relative h-screen">
-        <div className="overlay absolute z-1 left-0 pointer-events-none top-0 w-full h-full flex">
-          <div className="blocks flex-1 bg-blue-900 text-center flex items-center justify-center p-5">
-            <p className="text-gray-400 text-4xl my-5 opacity-0 text-center ready">
-              You ready?
-            </p>
-          </div>
-          <div className="line absolute left-1/2 z-5 scale-y-0 -translate-x-1/2 top-0 bg-white w-1 h-screen"></div>
-          <div className="blocks flex-1 bg-blue-900 text-center flex items-center justify-center p-5">
-            <p className="text-gray-400 opacity-0 text-4xl my-5 text-center sure">
-              Sure!
-            </p>
-          </div>
-        </div>
-        <div className="absolute left-0 top-0 w-full bg-black mx-auto px-5 flex flex-col items-center justify-center h-screen">
+    <div className="">
+      <div className="h-screen p-6 relative overflow-hidden">
+        <h1 className="text-xl md:text-6xl absolute bottom-12 left-0 max-w-5xl font-bold heading text-white">
+          <div className="number">0</div>
+        </h1>
+        <div className="img-wrapper w-full h-full absolute top-0 right-0">
           <img
+            className="h-full w-full object-cover"
             src="/21633.webp"
-            className="image scale-40 absolute top-0 left-0 w-full h-full object-cover"
             alt=""
           />
-          <div className="max-w-6xl mx-auto">
-            <h1 className="text-8xl font-bold text-center text-gray-100 overflow-hidden">
-              <p className="heading">Main Title</p>
-            </h1>
-
-            <p className="text-gray-400 text-2xl my-5 text-center paragraph">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Qui
-              perspiciatis consequatur, animi laboriosam consectetur illo
-              aperiam tempore. Suscipit aliquam, officiis aliquid ipsam nostrum,
-              eaque animi reiciendis illo perferendis natus velit!
-            </p>
-            <div className="flex flex-row justify-center items-center gap-5 my-5">
-              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
-                Click Me
-              </button>
-              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">
-                Click Me
-              </button>
-              <button className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
-                Click Me
-              </button>
-            </div>
-          </div>
+        </div>
+        <div className="navbar fixed top-5 left-5 text-white w-[92%] flex items-center justify-between">
+          <div className="navlogo">Logo</div>
+          <ul className="flex gap-10 items-center">
+            <li className="navlink">Home</li>
+            <li className="navlink">About</li>
+            <li className="navlink">Contact</li>
+          </ul>
+        </div>
+        <div className="loader absolute bottom-15 left-1/2 -translate-x-1/2 bg-white/10 rounded w-[96%] h-[1px] overflow-hidden">
+          <div className="progress absolute bg-white inset-0 scale-x-0 origin-left" />
+        </div>
+        <div className="main-text absolute bottom-25 left-1/2 -translate-x-1/2  text-white">
+          <h2 className="text-[20vw] leading-[0.8] font-bold heading text-white uppercase ">
+            {" "}
+            Canon
+          </h2>
+        </div>
+        <div className="text-loader absolute bottom-7 text-white -translate-x-1/2 left-1/2 w-[96%] flex justify-between items-center">
+          <span className="loader-text">Hello</span>
+          <span className="loader-text">Hello</span>
+          <span className="loader-text">Hello</span>
         </div>
       </div>
-      <div className="h-screen bg-white"></div>
-    </>
+      <div className="h-screen p-6 bg-black"></div>
+    </div>
   );
-}
+};
 
 export default App;
